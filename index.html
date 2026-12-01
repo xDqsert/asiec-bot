@@ -286,10 +286,10 @@ async function viewDay() {
   else if (!rec.l || !rec.l.length) body = `<div class="empty"><b>Пар нет</b>Отдыхайте</div>`;
   else {
     const done = rec.l.filter(l => rec.m[l.n]).length;
-    body = `<div class="sum"><span>Отмечено ${done} из ${rec.l.length}</span><button data-all="${k}">Был на всех</button></div>` +
+    body = `<div class="sum"><span>Отмечено ${done} из ${rec.l.length}</span><button data-all="${k}">Присутствовал на всех</button></div>` +
       rec.l.map(l => `<div class="lesson ${rec.m[l.n] || ""}"><div class="row"><div class="tm">${l.s}<span>${l.e}</span></div>
         <div class="ti"><h3>${esc(l.t)}</h3><p>${esc([l.p, l.r].filter(Boolean).join(" · "))}</p></div></div>
-        <div class="btns"><button class="go" data-m="${l.n}:w">Был</button><button class="no" data-m="${l.n}:s">Прогулял</button></div>
+        <div class="btns"><button class="go" data-m="${l.n}:w">Присутствовал</button><button class="no" data-m="${l.n}:s">Отсутствовал</button></div>
         <div class="cxw"><button class="cx" data-m="${l.n}:c">Отменили</button></div></div>`).join("");
   }
   if (tab !== 1) return;
@@ -349,8 +349,8 @@ async function viewStats() {
     return `<div class="sub"><div class="l"><span>Неделя с ${d.getDate()} ${MONTHS[d.getMonth()]}</span><span>${p}% · ${v.s} из ${n}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
   }).join("");
   app.innerHTML = header(`Группа ${esc(prof.gn)}`) + (tot ? `
-    <div class="hero">${ring}<div class="cnt"><p><span class="dot" style="background:var(--ok)"></span><b>${w}</b>был</p>
-    <p><span class="dot" style="background:var(--bad)"></span><b>${s}</b>прогулял</p>
+    <div class="hero">${ring}<div class="cnt"><p><span class="dot" style="background:var(--ok)"></span><b>${w}</b>присутствовал</p>
+    <p><span class="dot" style="background:var(--bad)"></span><b>${s}</b>отсутствовал</p>
     ${c ? `<p><span class="dot" style="background:var(--amb)"></span><b>${c}</b>отменили</p>` : ""}<p><b>${tot}</b>учтено пар</p></div></div>` :
     `<div class="empty"><b>Пока пусто</b>Отметьте первые пары на вкладке «Расписание»</div>`) +
     semBlock + (rows ? `<div class="sec">По предметам</div>${rows}` : "") + (wrows ? `<div class="sec">По неделям</div>${wrows}` : "");
