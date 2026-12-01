@@ -81,7 +81,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 const GROUP = "9оиб251";
 const GROUP_ID = "6e7fe7e7-79af-11f0-9fa9-c6fea011313f";
 const RAS = "https://services.asiec.ru/ras/ras.php";
-const PROXY = ""; // URL вашего Cloudflare Worker (см. worker.js). Без него сайт колледжа, скорее всего, не ответит из браузера.
+const PROXY = "https://asiecbot.balandabebe.workers.dev"; // URL вашего Cloudflare Worker (см. worker.js). Без него сайт колледжа, скорее всего, не ответит из браузера.
 
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#12142b"); tg.setBackgroundColor("#12142b"); } catch (e) {} }
