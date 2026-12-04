@@ -151,9 +151,9 @@ button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2
 const GROUP = "9оиб251";
 const GROUP_ID = "6e7fe7e7-79af-11f0-9fa9-c6fea011313f";
 const RAS = "https://services.asiec.ru/ras/ras.php";
-const PROXY = "https://asiecbot.balandabebe.workers.dev";
-const BOT = "https://t.me/asiecproe_bot";  // ← замените на своего бота
-const MIN_RATE = 0.75;  // порог риска
+const PROXY = "https://asiecbot.balandabebe.workers.dev/"; // ⬅️ ПРОВЕРЬТЕ ЭТУ ССЫЛКУ
+const BOT = "https://t.me/asiecproe_bot"; // ⬅️ ВСТАВЬТЕ ССЫЛКУ НА ВАШЕГО БОТА
+const MIN_RATE = 0.75;
 
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#12142b"); tg.setBackgroundColor("#12142b"); } catch (e) {} }
@@ -189,7 +189,6 @@ const store = {
     if (cloud) cloud.removeItem(k, () => r());
     else { try { localStorage.removeItem(k); } catch (e) {} r(); }
   }),
-  // Возвращает плоский map { "YYYY-MM-DD": rec } из месячных ключей
   all: () => new Promise(r => {
     if (cloud) cloud.getKeys((e, ks) => {
       ks = (ks || []).filter(k => k.startsWith("m-"));
@@ -239,7 +238,6 @@ async function setDay(k, rec) {
   await store.set("m-" + mo, m);
 }
 
-// Миграция d-YYYY-MM-DD -> m-YYYY-MM (один раз)
 async function migrate() {
   const mig = await store.get("mig");
   if (mig === 2) return;
@@ -354,7 +352,6 @@ async function loadPlan(force) {
 let sel = new Date(), tab = 1, viewMode = "day", err = "";
 let cache = {}, toastTimer = null, undoBuf = null;
 
-// ───── Цвета, риск, пропуски, streak ─────
 function subjColor(t) {
   let h = 0;
   for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
@@ -387,7 +384,6 @@ async function streak() {
   return n;
 }
 
-// ───── Загрузка дня ─────
 const mine = rec => rec && (rec.g || GROUP_ID) === prof.g;
 async function loadDay(d) {
   const k = ymd(d);
@@ -426,7 +422,6 @@ async function markAll(k) {
   render();
 }
 
-// ───── Тост с undo ─────
 function showToast(text, undo) {
   const el = $("toast");
   if (toastTimer) clearTimeout(toastTimer);
@@ -440,7 +435,6 @@ function showToast(text, undo) {
   toastTimer = setTimeout(() => { el.classList.remove("on"); undoBuf = null; }, 4000);
 }
 
-// ───── Свайпы ─────
 function bindSwipe(lessonEl, k, n) {
   let startX = 0, startY = 0, active = false, moved = false;
   lessonEl.addEventListener("pointerdown", e => {
@@ -472,7 +466,6 @@ function bindSwipe(lessonEl, k, n) {
   });
 }
 
-// ───── Экран «Расписание» ─────
 async function viewDay() {
   const app = $("app");
   const mon = monday(sel), todayK = ymd(new Date());
@@ -542,7 +535,6 @@ function bindDay() {
   app.querySelectorAll("[data-all]").forEach(b => b.onclick = () => markAll(b.dataset.all));
 }
 
-// ───── Экран «Статистика» ─────
 async function viewStats() {
   const app = $("app");
   app.innerHTML = header(`Группа ${esc(prof.gn)}`) + `<div class="sk"></div>`;
@@ -570,7 +562,6 @@ async function viewStats() {
   const fh = m => { const h = m / 60; return Number.isInteger(h) ? h : h.toFixed(1).replace(".", ","); };
   const semBlock = tn ? `<div class="sec">Семестр<button data-rf>Обновить</button></div><div class="tiles"><div><b>${tn}</b>пар всего</div><div><b>${fh(tm)}</b>часов (${Math.round(tm / 45)} акад.)</div><div><b>${tn - pn}</b>пар осталось</div></div>` + (sm ? `<p class="skp">Прогуляно: ${fh(sm)} ч</p>` : "") : "";
   const streakBlock = sk > 1 ? `<div class="streak"><div class="n">🔥${sk}</div><div class="t">дней подряд с отметками.<br>Так держать!</div></div>` : "";
-  // heatmap
   let heat = "";
   const days = Object.keys(plan.days).sort();
   if (days.length) {
@@ -637,9 +628,7 @@ async function viewStats() {
   if (rf) rf.onclick = async () => { planMem = null; buzz(); await loadPlan(true); render(); };
 }
 
-// ───── Профиль ─────
-const STATIC_GROUPS = [];  // ← вставьте массив групп со страницы ?groups=1 или оставьте пустым (загрузится с бота)
-
+const STATIC_GROUPS = []; 
 const FLAT_GROUPS = Array.isArray(STATIC_GROUPS[0]) && Array.isArray(STATIC_GROUPS[0][0]) ? STATIC_GROUPS[0] : STATIC_GROUPS;
 let groups = FLAT_GROUPS.length ? FLAT_GROUPS : null;
 
@@ -728,7 +717,6 @@ async function saveProfile() {
 $("ov").onclick = e => { if (e.target.id === "ov") $("ov").classList.remove("on"); };
 $("app").addEventListener("click", e => { if (e.target.closest("#av")) openSheet(); });
 
-// ───── Экран «Сессия» ─────
 async function viewSession() {
   const app = $("app");
   app.innerHTML = header("Экзамены и зачёты") + `<div class="sk"></div><div class="sk"></div>`;
@@ -776,7 +764,6 @@ function openExamSheet() {
   };
 }
 
-// ───── Экспорт ICS ─────
 async function exportICS() {
   const btn = $("ics");
   btn.disabled = true; btn.textContent = "Готовим файл…";
@@ -825,7 +812,6 @@ async function exportICS() {
   btn.disabled = false; btn.textContent = "📅 Экспорт в календарь (.ics)";
 }
 
-// ───── Deep-link ─────
 function applyDeepLink() {
   try {
     const url = new URL(location.href);
@@ -840,7 +826,6 @@ function applyDeepLink() {
   } catch (e) {}
 }
 
-// ───── Рендер/табы/инициализация ─────
 function render() { tab === 1 ? viewDay() : tab === 2 ? viewStats() : viewSession(); }
 const setTab = n => {
   tab = n;
@@ -863,7 +848,6 @@ $("t3").onclick = () => setTab(3);
   render();
   if (first) openSheet();
 
-  // Service Worker
   if ("serviceWorker" in navigator) {
     try { navigator.serviceWorker.register("./sw.js"); } catch (e) {}
   }
