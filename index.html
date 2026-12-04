@@ -20,6 +20,9 @@ body{background:radial-gradient(900px 500px at 80% -10%,#2a2d6b 0,transparent 60
 .av{width:42px;height:42px;flex:none;border-radius:50%;border:2px solid var(--acc);background:linear-gradient(135deg,#7C6CFF,#4a3fd0);color:#fff;font:700 16px Unbounded}
 .nav{display:flex;gap:6px}
 .nav button{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--bg2);color:var(--tx);font-size:16px}
+.vtog{display:flex;gap:4px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:3px;margin:0 0 12px}
+.vtog button{flex:1;height:32px;border:0;border-radius:9px;background:none;color:var(--mut);font:600 13px Onest}
+.vtog .on{background:var(--acc);color:#fff}
 .week{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:16px}
 .d{border:1px solid var(--line);background:var(--bg2);color:var(--mut);border-radius:14px;padding:8px 0 7px;text-align:center;font:500 11px Onest;cursor:pointer;position:relative}
 .d b{display:block;font:700 16px Unbounded;color:var(--tx);margin-top:2px}
@@ -28,14 +31,23 @@ body{background:radial-gradient(900px 500px at 80% -10%,#2a2d6b 0,transparent 60
 .d.today:not(.sel){border-color:var(--acc)}
 .d i{position:absolute;bottom:3px;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%}
 .d i.ok{background:var(--ok)}.d i.bad{background:var(--bad)}.d i.cc{background:var(--amb)}
+.dayhd{display:flex;justify-content:space-between;align-items:baseline;margin:14px 2px 8px;font:600 14px Onest;color:var(--tx)}
+.dayhd span{color:var(--mut);font-weight:400;font-size:12px}
 .sum{display:flex;justify-content:space-between;align-items:center;color:var(--mut);margin:0 2px 10px;font-size:13px}
 .sum button{background:none;border:0;color:var(--acc);font:600 13px Onest}
-.lesson{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px;transition:border-color .2s,background .2s}
+.lesson{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:10px;transition:border-color .2s,background .2s,transform .2s;position:relative;touch-action:pan-y;overflow:hidden}
+.lesson .subj{position:absolute;left:0;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--acc)}
 .lesson.w{border-color:#2f7a60;background:#1c3a47}
 .lesson.s{border-color:#8a3a55;background:#3a2142}
 .lesson.c{border-color:#6b5a2e;background:#2a2740;opacity:.85}
 .lesson.c h3{text-decoration:line-through;text-decoration-color:var(--amb)}
-.row{display:flex;gap:12px}
+.lesson.drag-r{transform:translateX(60px);transition:none}
+.lesson.drag-l{transform:translateX(-60px);transition:none}
+.lesson .swipe-bg{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 20px;pointer-events:none;opacity:0;transition:opacity .15s;font:700 14px Onest}
+.lesson .swipe-bg.l{background:linear-gradient(90deg,var(--ok) 0,transparent 40%);color:#0c2a20;opacity:0}
+.lesson .swipe-bg.r{background:linear-gradient(270deg,var(--bad) 0,transparent 40%);color:#3a0d17;opacity:0}
+.lesson.drag-r .swipe-bg.l,.lesson.drag-l .swipe-bg.r{opacity:1}
+.row{display:flex;gap:12px;position:relative;z-index:1}
 .tm{min-width:46px;font:700 14px Unbounded}
 .tm span{display:block;font:400 11px Onest;color:var(--mut);margin-top:2px}
 .ti{flex:1;min-width:0}
@@ -61,7 +73,8 @@ body{background:radial-gradient(900px 500px at 80% -10%,#2a2d6b 0,transparent 60
 .cnt p{display:flex;align-items:center;gap:8px;margin:5px 0;color:var(--mut)}
 .cnt b{color:var(--tx);font:700 17px Unbounded;min-width:30px}
 .dot{width:10px;height:10px;border-radius:50%}
-.sec{font:600 13px Onest;color:var(--mut);margin:20px 2px 10px}
+.sec{font:600 13px Onest;color:var(--mut);margin:20px 2px 10px;display:flex;justify-content:space-between;align-items:center}
+.sec button{background:none;border:0;color:var(--acc);font:600 12px Onest}
 .sub{margin-bottom:12px}
 .sub .l{display:flex;justify-content:space-between;font-size:13.5px;margin-bottom:5px;gap:10px}
 .sub .l span:last-child{color:var(--mut);white-space:nowrap}
@@ -69,25 +82,12 @@ body{background:radial-gradient(900px 500px at 80% -10%,#2a2d6b 0,transparent 60
 .bar{height:8px;border-radius:5px;background:var(--ok);overflow:hidden;display:flex;flex-direction:row-reverse}
 .sub.e .bar{background:var(--line)}
 .bar i{background:var(--bad);display:block}
-.tabs{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0));background:linear-gradient(transparent,var(--bg) 35%)}
-.tabs div{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:4px}
-.tabs button{height:42px;border:0;border-radius:14px;background:none;color:var(--mut);font:600 14px Onest}
-.tabs .on{background:var(--acc);color:#fff}
-.sk{height:110px;border-radius:var(--r);background:linear-gradient(90deg,var(--card),#272b57,var(--card));background-size:200%;animation:sh 1.2s infinite;margin-bottom:10px}
-@keyframes sh{to{background-position:-200% 0}}
-.ov{position:fixed;inset:0;background:rgba(5,6,20,.6);display:none;align-items:flex-end;justify-content:center;z-index:10}
-.ov.on{display:flex}
-.sheet{width:100%;max-width:520px;background:var(--bg2);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0))}
-.sheet h2{font:600 19px Onest;margin-bottom:14px}
-.sheet label{display:block;color:var(--mut);font-size:13px;margin:12px 2px 6px}
-.sheet input{width:100%;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);padding:0 14px;font:500 15px Onest;outline:none}
-.sheet input:focus{border-color:var(--acc)}
-#glist.up{top:auto!important;bottom:calc(100% + 6px)}
-.er{color:var(--bad);font-size:13px;margin:10px 2px 0;min-height:18px}
-.sv{width:100%;height:46px;margin-top:8px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 15px Onest}
+.risk{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.r-ok{background:var(--ok)}.r-warn{background:var(--amb)}.r-bad{background:var(--bad)}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
 .tiles div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 10px;color:var(--mut);font-size:12px;line-height:1.3}
 .tiles b{display:block;font:700 20px Unbounded;color:var(--tx);margin-bottom:3px}
+.tiles .sub-note{color:var(--mut);font-size:11px;display:block;margin-top:2px}
 .skp{color:var(--mut);font-size:13px;margin:0 2px 4px}
 .ex{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;margin-bottom:10px}
 .ex.past{opacity:.5}
@@ -98,6 +98,45 @@ body{background:radial-gradient(900px 500px at 80% -10%,#2a2d6b 0,transparent 60
 .acts{display:grid;gap:8px;margin-top:14px}
 .acts .sv{margin-top:0}
 .ghost{height:44px;border-radius:14px;border:1.5px solid var(--line);background:none;color:var(--tx);font:600 14px Onest}
+.tabs{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0));background:linear-gradient(transparent,var(--bg) 35%)}
+.tabs div{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:4px}
+.tabs button{height:42px;border:0;border-radius:14px;background:none;color:var(--mut);font:600 14px Onest}
+.tabs .on{background:var(--acc);color:#fff}
+.sk{height:110px;border-radius:var(--r);background:linear-gradient(90deg,var(--card),#272b57,var(--card));background-size:200%;animation:sh 1.2s infinite;margin-bottom:10px}
+@keyframes sh{to{background-position:-200% 0}}
+.toast{position:fixed;bottom:calc(80px + env(safe-area-inset-bottom,0));left:50%;transform:translateX(-50%) translateY(20px);background:#0e1030;border:1px solid var(--line);border-radius:14px;padding:11px 16px;color:var(--tx);font-size:14px;font-weight:500;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:15;display:flex;gap:12px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.4);max-width:calc(100vw - 40px)}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0);pointer-events:auto}
+.toast button{background:none;border:0;color:var(--acc);font:600 14px Onest;padding:0 4px;white-space:nowrap}
+.ov{position:fixed;inset:0;background:rgba(5,6,20,.6);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.ov.on{display:flex}
+.sheet{width:100%;max-width:520px;background:var(--bg2);border:1px solid var(--line);border-radius:26px 26px 0 0;padding:22px 18px calc(22px + env(safe-area-inset-bottom,0))}
+.sheet h2{font:600 19px Onest;margin-bottom:14px}
+.sheet label{display:block;color:var(--mut);font-size:13px;margin:12px 2px 6px}
+.sheet input{width:100%;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);padding:0 14px;font:500 15px Onest;outline:none}
+.sheet input:focus{border-color:var(--acc)}
+#glist.up{top:auto!important;bottom:calc(100% + 6px)}
+.er{color:var(--bad);font-size:13px;margin:10px 2px 0;min-height:18px}
+.sv{width:100%;height:46px;margin-top:8px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 15px Onest}
+.hm{display:flex;gap:3px;overflow-x:auto;padding:6px 0;scrollbar-width:none}
+.hm::-webkit-scrollbar{display:none}
+.hm-col{display:flex;flex-direction:column;gap:3px}
+.hm-cell{width:13px;height:13px;border-radius:3px;background:var(--line);flex:none}
+.hm-ok{background:var(--ok)}
+.hm-bad{background:var(--bad)}
+.hm-mixed{background:var(--amb)}
+.hm-planned{background:rgba(124,108,255,.3)}
+.hm-none{background:var(--line);opacity:.35}
+.hm-legend{display:flex;gap:12px;font-size:11px;color:var(--mut);margin-top:6px;flex-wrap:wrap}
+.hm-legend span{display:inline-flex;align-items:center;gap:4px}
+.hm-legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
+.streak{background:linear-gradient(135deg,#7C6CFF,#4a3fd0);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:14px}
+.streak .n{font:700 28px Unbounded;line-height:1}
+.streak .t{font-size:13px;opacity:.85}
+.botcta{display:flex;align-items:center;gap:12px;background:var(--bg2);border:1px dashed var(--acc);border-radius:var(--r);padding:12px 14px;margin:16px 0 4px;cursor:pointer}
+.botcta .ic{width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-content:center;font-size:18px;flex:none}
+.botcta .tx{flex:1;min-width:0}
+.botcta .tx b{font-size:14px}
+.botcta .tx small{display:block;color:var(--mut);font-size:12px;margin-top:1px}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style>
@@ -106,12 +145,15 @@ button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2
 <div id="app"></div>
 <div class="tabs"><div><button id="t1" class="on">Расписание</button><button id="t2">Статистика</button><button id="t3">Сессия</button></div></div>
 <div class="ov" id="ov"><div class="sheet" id="sheet"></div></div>
+<div class="toast" id="toast"></div>
 <script>
 // ───── Настройки ─────
 const GROUP = "9оиб251";
 const GROUP_ID = "6e7fe7e7-79af-11f0-9fa9-c6fea011313f";
 const RAS = "https://services.asiec.ru/ras/ras.php";
 const PROXY = "https://asiecbot.balandabebe.workers.dev";
+const BOT = "https://t.me/asiec_tracker_bot";  // ← замените на своего бота
+const MIN_RATE = 0.75;  // порог риска
 
 const tg = window.Telegram && Telegram.WebApp;
 if (tg) { tg.ready(); tg.expand(); try { tg.setHeaderColor("#12142b"); tg.setBackgroundColor("#12142b"); } catch (e) {} }
@@ -125,13 +167,14 @@ const WD = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 const WDF = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
 const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-// Нормализация: нижний регистр, без пробелов, латиница->"двойники" кириллицы (a->а, o->о, i->и, b->б ...)
-const norm = s => String(s).toLowerCase().replace(/\s/g, "").replace(/[a-z]/g, c => ({ a: "а", b: "б", c: "с", d: "д", e: "е", f: "ф", g: "г", h: "н", i: "и", j: "й", k: "к", l: "л", m: "м", n: "н", o: "о", p: "п", r: "р", s: "с", t: "т", u: "у", v: "в", x: "х", z: "з" }[c] || c));
+const norm = s => String(s).toLowerCase().replace(/\s/g, "").replace(/ё/g, "е")
+  .replace(/[a-z]/g, c => ({ a: "а", b: "б", c: "с", d: "д", e: "е", f: "ф", g: "г", h: "н", i: "и", j: "й", k: "к", l: "л", m: "м", n: "н", o: "о", p: "п", r: "р", s: "с", t: "т", u: "у", v: "в", w: "ш", x: "х", y: "у", z: "з" }[c] || c));
 const $ = id => document.getElementById(id);
+const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 
-// ───── Хранилище: облако Telegram, а если его нет — localStorage ─────
+// ───── Хранилище ─────
 const cloud = tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9") ? tg.CloudStorage : null;
-function safe(s) { try { return JSON.parse(s); } catch (e) { return null; } }
+const safe = s => { try { return JSON.parse(s); } catch (e) { return null; } };
 const store = {
   get: k => new Promise(r => {
     if (cloud) cloud.getItem(k, (e, v) => r(!e && v ? safe(v) : null));
@@ -142,19 +185,83 @@ const store = {
     if (cloud) cloud.setItem(k, s, () => r());
     else { try { localStorage.setItem(k, s); } catch (e) {} r(); }
   }),
+  del: k => new Promise(r => {
+    if (cloud) cloud.removeItem(k, () => r());
+    else { try { localStorage.removeItem(k); } catch (e) {} r(); }
+  }),
+  // Возвращает плоский map { "YYYY-MM-DD": rec } из месячных ключей
   all: () => new Promise(r => {
     if (cloud) cloud.getKeys((e, ks) => {
-      ks = (ks || []).filter(k => k.startsWith("d-"));
+      ks = (ks || []).filter(k => k.startsWith("m-"));
       if (!ks.length) return r({});
-      cloud.getItems(ks, (e2, o) => { const out = {}; for (const k in (o || {})) { const v = safe(o[k]); if (v) out[k.slice(2)] = v; } r(out); });
-    });
-    else {
+      cloud.getItems(ks, (e2, o) => {
+        const out = {};
+        for (const k in (o || {})) {
+          const v = safe(o[k]);
+          if (v) for (const day in v) out[day] = v[day];
+        }
+        r(out);
+      });
+    } else {
       const out = {};
-      try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith("d-")) out[k.slice(2)] = safe(localStorage.getItem(k)); } } catch (e) {}
+      try {
+        for (let i = 0; i < localStorage.length; i++) {
+          const k = localStorage.key(i);
+          if (!k.startsWith("m-")) continue;
+          const v = safe(localStorage.getItem(k));
+          if (v) for (const day in v) out[day] = v[day];
+        }
+      } catch (e) {}
+      r(out);
+    }
+  }),
+  keys: () => new Promise(r => {
+    if (cloud) cloud.getKeys((e, ks) => r(ks || []));
+    else {
+      const out = [];
+      try { for (let i = 0; i < localStorage.length; i++) out.push(localStorage.key(i)); } catch (e) {}
       r(out);
     }
   })
 };
+
+async function getDay(k) {
+  const mo = k.slice(0, 7);
+  const m = await store.get("m-" + mo);
+  if (m && m[k]) return m[k];
+  const old = await store.get("d-" + k);
+  return old;
+}
+async function setDay(k, rec) {
+  const mo = k.slice(0, 7);
+  const m = (await store.get("m-" + mo)) || {};
+  m[k] = rec;
+  await store.set("m-" + mo, m);
+}
+
+// Миграция d-YYYY-MM-DD -> m-YYYY-MM (один раз)
+async function migrate() {
+  const mig = await store.get("mig");
+  if (mig === 2) return;
+  const keys = await store.keys();
+  const old = keys.filter(k => /^d-\d{4}-\d{2}-\d{2}$/.test(k));
+  if (!old.length) { await store.set("mig", 2); return; }
+  const monthly = {};
+  for (const k of old) {
+    const v = await store.get(k);
+    if (!v) continue;
+    const day = k.slice(2);
+    const mo = day.slice(0, 7);
+    (monthly[mo] = monthly[mo] || {})[day] = v;
+  }
+  for (const mo in monthly) {
+    const cur = (await store.get("m-" + mo)) || {};
+    Object.assign(cur, monthly[mo]);
+    await store.set("m-" + mo, cur);
+  }
+  for (const k of old) await store.del(k);
+  await store.set("mig", 2);
+}
 
 // ───── Профиль ─────
 let prof = { name: "", g: GROUP_ID, gn: GROUP };
@@ -185,11 +292,17 @@ function parse(html) {
   }
   return out;
 }
+async function timeoutFetch(url, opts, ms) {
+  const c = new AbortController();
+  const t = setTimeout(() => c.abort(), ms || 12000);
+  try { return await fetch(url, { ...opts, signal: c.signal }); }
+  finally { clearTimeout(t); }
+}
 async function fetchRange(a, b) {
   const da = ymd(a), db = ymd(b);
   let res;
-  if (PROXY) res = await fetch(`${PROXY}?date=${da}&to=${db}&group=${prof.g}`);
-  else res = await fetch(RAS, {
+  if (PROXY) res = await timeoutFetch(`${PROXY}?date=${da}&to=${db}&group=${prof.g}`);
+  else res = await timeoutFetch(RAS, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest" },
     body: `dostup=true&gruppa=${prof.g}&prepod=&auditoria=&calendar=${da}&calendar2=${db}&ras=GRUP`
@@ -199,9 +312,8 @@ async function fetchRange(a, b) {
 }
 const fetchDay = d => fetchRange(d, d);
 
-// Весь семестр: предметы, число пар и часов, экзамены (раз в сутки, потом из кеша)
+// ───── Семестр ─────
 const EXRE = /экзамен|зачет|зачёт|консультаци/i;
-const toMin = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
 let planMem = null;
 async function scanPlan() {
   const now = new Date(), m = now.getMonth(), y = now.getFullYear();
@@ -210,7 +322,7 @@ async function scanPlan() {
   const all = [];
   for (let a = new Date(from); a <= to;) {
     let b = new Date(a); b.setDate(b.getDate() + 30); if (b > to) b = new Date(to);
-    try { all.push(...await fetchRange(a, b)); } catch (e) {}
+    try { all.push(...await fetchRange(a, b)); } catch (e) { console.warn("scan chunk fail", a); }
     a = new Date(b); a.setDate(a.getDate() + 1);
   }
   const set = new Set(), days = {}, ex = [];
@@ -220,12 +332,13 @@ async function scanPlan() {
     set.add(l.t);
     if (l.d) { const x = days[l.d] || (days[l.d] = [0, 0]); x[0]++; x[1] += toMin(l.e) - toMin(l.s); }
   }
-  return { g: prof.g, t: Date.now(), list: [...set].sort((x, y) => x.localeCompare(y, "ru")), days, ex: ex.slice(0, 25) };
+  return { g: prof.g, t: Date.now(), list: [...set].sort((x, y) => x.localeCompare(y, "ru")), days, ex: ex.slice(0, 40) };
 }
 async function loadPlan(force) {
   if (planMem && planMem.g === prof.g && !force) return planMem;
   const [a, b, c] = await Promise.all([store.get("subj"), store.get("plan"), store.get("ex")]);
-  if (!force && a && b && c && a.g === prof.g && Date.now() - a.t < 864e5) return planMem = { g: prof.g, list: a.list, days: b.days, ex: c.items };
+  if (!force && a && b && c && a.g === prof.g && Date.now() - a.t < 864e5)
+    return planMem = { g: prof.g, list: a.list, days: b.days, ex: c.items };
   const p = await scanPlan();
   if (p.list.length) {
     await store.set("subj", { g: p.g, t: p.t, list: p.list });
@@ -234,37 +347,129 @@ async function loadPlan(force) {
     return planMem = p;
   }
   const ok = a && a.g === prof.g;
-  return { g: prof.g, list: ok ? a.list || [] : [], days: ok && b ? b.days : {}, ex: ok && c ? c.items : [] };
+  return planMem = { g: prof.g, list: ok ? a.list || [] : [], days: ok && b ? b.days : {}, ex: ok && c ? c.items : [] };
 }
 
 // ───── Состояние ─────
-let sel = new Date(), tab = 1, err = "";
-let cache = {};
+let sel = new Date(), tab = 1, viewMode = "day", err = "";
+let cache = {}, toastTimer = null, undoBuf = null;
+
+// ───── Цвета, риск, пропуски, streak ─────
+function subjColor(t) {
+  let h = 0;
+  for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+  const hue = ((h % 360) + 360) % 360;
+  return `hsl(${hue} 65% 60%)`;
+}
+function riskOf(v, min) {
+  const n = v.s + v.w;
+  if (!n) return "";
+  const r = v.s / n;
+  if (r >= min) return "r-ok";
+  if (r >= min - 0.1) return "r-warn";
+  return "r-bad";
+}
+function canSkip(v, min) {
+  const allowedW = Math.floor(v.s * (1 - min) / min);
+  return Math.max(0, allowedW - v.w);
+}
+async function streak() {
+  const all = await store.all();
+  const today = new Date(new Date().setHours(0, 0, 0, 0));
+  let n = 0;
+  for (let i = 0; i < 365; i++) {
+    const d = new Date(today); d.setDate(d.getDate() - i);
+    const k = ymd(d);
+    if (all[k] && Object.keys(all[k].m || {}).length) n++;
+    else if (i > 0) break;
+    else if (i === 0) continue;
+  }
+  return n;
+}
+
+// ───── Загрузка дня ─────
 const mine = rec => rec && (rec.g || GROUP_ID) === prof.g;
 async function loadDay(d) {
   const k = ymd(d);
-  if (!cache[k]) { const r = await store.get("d-" + k); cache[k] = mine(r) ? r : { l: null, m: {} }; }
+  if (!cache[k]) { const r = await getDay(k); cache[k] = mine(r) ? r : { l: null, m: {} }; }
   const rec = cache[k];
   const past = d < new Date(new Date().setHours(0, 0, 0, 0));
   err = "";
   if (!rec.l || !past) {
-    try { rec.l = await fetchDay(d); rec.g = prof.g; await store.set("d-" + k, rec); }
-    catch (e) { if (!rec.l) err = "Не удалось загрузить расписание. Проверьте интернет или адрес воркера (PROXY)."; }
+    try { rec.l = await fetchDay(d); rec.g = prof.g; await setDay(k, rec); }
+    catch (e) { if (!rec.l) err = "Не удалось загрузить расписание. Проверьте интернет или адрес воркера."; }
   }
   return rec;
 }
+
 async function mark(k, n, v) {
   const rec = cache[k];
-  if (rec.m[n] === v) delete rec.m[n]; else rec.m[n] = v;
+  if (!rec) return;
+  const prev = rec.m[n];
+  if (prev === v) delete rec.m[n]; else rec.m[n] = v;
   rec.g = prof.g;
   buzz(v === "s" ? "medium" : "light");
-  await store.set("d-" + k, rec);
+  await setDay(k, rec);
+  showToast(
+    v === "s" ? "Отсутствие отмечено" : v === "w" ? "Присутствие отмечено" : "Пара отменена",
+    async () => { if (prev) rec.m[n] = prev; else delete rec.m[n]; await setDay(k, rec); render(); }
+  );
   render();
 }
 async function markAll(k) {
   const rec = cache[k];
-  (rec.l || []).forEach(l => { if (!rec.m[l.n]) rec.m[l.n] = "w"; });
-  rec.g = prof.g; buzz("medium"); await store.set("d-" + k, rec); render();
+  if (!rec || !rec.l) return;
+  const prev = { ...rec.m };
+  (rec.l).forEach(l => { if (!rec.m[l.n]) rec.m[l.n] = "w"; });
+  rec.g = prof.g; buzz("medium"); await setDay(k, rec);
+  showToast("Отмечено на всех", async () => { rec.m = prev; await setDay(k, rec); render(); });
+  render();
+}
+
+// ───── Тост с undo ─────
+function showToast(text, undo) {
+  const el = $("toast");
+  if (toastTimer) clearTimeout(toastTimer);
+  undoBuf = undo;
+  el.innerHTML = `<span>${esc(text)}</span><button id="undo">Отменить</button>`;
+  el.classList.add("on");
+  $("undo").onclick = async () => {
+    el.classList.remove("on");
+    if (undoBuf) { const f = undoBuf; undoBuf = null; await f(); buzz("light"); }
+  };
+  toastTimer = setTimeout(() => { el.classList.remove("on"); undoBuf = null; }, 4000);
+}
+
+// ───── Свайпы ─────
+function bindSwipe(lessonEl, k, n) {
+  let startX = 0, startY = 0, active = false, moved = false;
+  lessonEl.addEventListener("pointerdown", e => {
+    if (e.target.closest("button")) return;
+    startX = e.clientX; startY = e.clientY; active = true; moved = false;
+  });
+  lessonEl.addEventListener("pointermove", e => {
+    if (!active) return;
+    const dx = e.clientX - startX, dy = e.clientY - startY;
+    if (Math.abs(dy) > Math.abs(dx)) { active = false; lessonEl.classList.remove("drag-r", "drag-l"); return; }
+    if (Math.abs(dx) < 8) return;
+    moved = true;
+    lessonEl.classList.remove("drag-r", "drag-l");
+    if (dx > 0) lessonEl.classList.add("drag-r");
+    else lessonEl.classList.add("drag-l");
+  });
+  const finish = async e => {
+    if (!active) return;
+    active = false;
+    const dx = e.clientX - startX;
+    lessonEl.classList.remove("drag-r", "drag-l");
+    if (!moved) return;
+    if (dx > 60) await mark(k, n, "w");
+    else if (dx < -60) await mark(k, n, "s");
+  };
+  lessonEl.addEventListener("pointerup", finish);
+  lessonEl.addEventListener("pointercancel", () => {
+    active = false; lessonEl.classList.remove("drag-r", "drag-l");
+  });
 }
 
 // ───── Экран «Расписание» ─────
@@ -274,13 +479,38 @@ async function viewDay() {
   const strip = [];
   for (let i = 0; i < 7; i++) {
     const d = new Date(mon); d.setDate(mon.getDate() + i);
-    const k = ymd(d), rec = cache[k], ms = rec ? Object.values(rec.m) : [];
+    const k = ymd(d), rec = cache[k], ms = rec ? Object.values(rec.m || {}) : [];
     const dot = ms.includes("s") ? "bad" : ms.includes("w") ? "ok" : ms.length ? "cc" : "";
     strip.push(`<button class="d ${k === ymd(sel) ? "sel" : ""} ${k === todayK ? "today" : ""}" data-d="${k}">${WD[i]}<b>${d.getDate()}</b>${dot ? `<i class="${dot}"></i>` : ""}</button>`);
   }
   const head = header(`${WDF[sel.getDay()]}, ${sel.getDate()} ${MONTHS[sel.getMonth()]}`,
     `<div class="nav"><button data-w="-7" aria-label="Прошлая неделя">‹</button><button data-w="7" aria-label="Следующая неделя">›</button></div>`)
+    + `<div class="vtog"><button data-v="day" class="${viewMode === "day" ? "on" : ""}">День</button><button data-v="week" class="${viewMode === "week" ? "on" : ""}">Неделя</button></div>`
     + `<div class="week">${strip.join("")}</div>`;
+
+  if (viewMode === "week") {
+    app.innerHTML = head + `<div class="sk"></div>`;
+    bindDay();
+    const mon2 = monday(sel), sun2 = new Date(mon2); sun2.setDate(mon2.getDate() + 6);
+    let all = [];
+    try { all = await fetchRange(mon2, sun2); } catch (e) { all = []; }
+    if (tab !== 1) return;
+    const byDay = {};
+    for (const l of all) (byDay[l.d] = byDay[l.d] || []).push(l);
+    let body = "";
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(mon2); d.setDate(mon2.getDate() + i);
+      const k = ymd(d), ls = byDay[k] || [];
+      if (!ls.length) continue;
+      body += `<div class="dayhd">${WD[i]}, ${d.getDate()} ${MONTHS[d.getMonth()]}<span>${ls.length} пар</span></div>`;
+      body += ls.map(l => `<div class="lesson"><div class="subj" style="background:${subjColor(l.t)}"></div><div class="row"><div class="tm">${l.s}<span>${l.e}</span></div>
+        <div class="ti"><h3>${esc(l.t)}</h3><p>${esc([l.p, l.r].filter(Boolean).join(" · "))}</p></div></div></div>`).join("");
+    }
+    app.innerHTML = head + (body || `<div class="empty"><b>На неделе пусто</b>Отдыхайте</div>`);
+    bindDay();
+    return;
+  }
+
   app.innerHTML = head + `<div class="sk"></div><div class="sk"></div>`;
   bindDay();
   const rec = await loadDay(sel), k = ymd(sel);
@@ -290,7 +520,10 @@ async function viewDay() {
   else {
     const done = rec.l.filter(l => rec.m[l.n]).length;
     body = `<div class="sum"><span>Отмечено ${done} из ${rec.l.length}</span><button data-all="${k}">Присутствовал на всех</button></div>` +
-      rec.l.map(l => `<div class="lesson ${rec.m[l.n] || ""}"><div class="row"><div class="tm">${l.s}<span>${l.e}</span></div>
+      rec.l.map(l => `<div class="lesson ${rec.m[l.n] || ""}" data-n="${l.n}" data-k="${k}">
+        <div class="subj" style="background:${subjColor(l.t)}"></div>
+        <div class="swipe-bg l">✓</div><div class="swipe-bg r">✕</div>
+        <div class="row"><div class="tm">${l.s}<span>${l.e}</span></div>
         <div class="ti"><h3>${esc(l.t)}</h3><p>${esc([l.p, l.r].filter(Boolean).join(" · "))}</p></div></div>
         <div class="btns"><button class="go" data-m="${l.n}:w">Присутствовал</button><button class="no" data-m="${l.n}:s">Отсутствовал</button></div>
         <div class="cxw"><button class="cx" data-m="${l.n}:c">Отменили</button></div></div>`).join("");
@@ -298,11 +531,13 @@ async function viewDay() {
   if (tab !== 1) return;
   app.innerHTML = head + body;
   bindDay();
+  app.querySelectorAll(".lesson[data-n]").forEach(el => bindSwipe(el, el.dataset.k, +el.dataset.n));
 }
 function bindDay() {
   const app = $("app");
   app.querySelectorAll("[data-d]").forEach(b => b.onclick = () => { sel = parseYmd(b.dataset.d); render(); });
   app.querySelectorAll("[data-w]").forEach(b => b.onclick = () => { sel = new Date(sel.getFullYear(), sel.getMonth(), sel.getDate() + +b.dataset.w); render(); });
+  app.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { viewMode = b.dataset.v; buzz(); render(); });
   app.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const [n, v] = b.dataset.m.split(":"); mark(ymd(sel), +n, v); });
   app.querySelectorAll("[data-all]").forEach(b => b.onclick = () => markAll(b.dataset.all));
 }
@@ -311,7 +546,7 @@ function bindDay() {
 async function viewStats() {
   const app = $("app");
   app.innerHTML = header(`Группа ${esc(prof.gn)}`) + `<div class="sk"></div>`;
-  const [all, plan] = await Promise.all([store.all(), loadPlan()]);
+  const [all, plan, sk] = await Promise.all([store.all(), loadPlan(), streak()]);
   const list = plan.list;
   let w = 0, s = 0, c = 0, sm = 0; const subj = {}, weeks = {};
   list.forEach(t => subj[t] = { w: 0, s: 0 });
@@ -333,45 +568,95 @@ async function viewStats() {
   const today = ymd(new Date()); let tn = 0, tm = 0, pn = 0;
   for (const d in plan.days) { const x = plan.days[d]; tn += x[0]; tm += x[1]; if (d < today) pn += x[0]; }
   const fh = m => { const h = m / 60; return Number.isInteger(h) ? h : h.toFixed(1).replace(".", ","); };
-  const semBlock = tn ? `<div class="sec">Семестр</div><div class="tiles"><div><b>${tn}</b>пар всего</div><div><b>${fh(tm)}</b>часов (${Math.round(tm / 45)} акад.)</div><div><b>${tn - pn}</b>пар осталось</div></div>` + (sm ? `<p class="skp">Прогуляно: ${fh(sm)} ч</p>` : "") : "";
+  const semBlock = tn ? `<div class="sec">Семестр<button data-rf>Обновить</button></div><div class="tiles"><div><b>${tn}</b>пар всего</div><div><b>${fh(tm)}</b>часов (${Math.round(tm / 45)} акад.)</div><div><b>${tn - pn}</b>пар осталось</div></div>` + (sm ? `<p class="skp">Прогуляно: ${fh(sm)} ч</p>` : "") : "";
+  const streakBlock = sk > 1 ? `<div class="streak"><div class="n">🔥${sk}</div><div class="t">дней подряд с отметками.<br>Так держать!</div></div>` : "";
+  // heatmap
+  let heat = "";
+  const days = Object.keys(plan.days).sort();
+  if (days.length) {
+    const start = monday(parseYmd(days[0]));
+    const end = parseYmd(days[days.length - 1]);
+    const cols = [];
+    let d = new Date(start);
+    while (d <= end) {
+      const col = [];
+      for (let i = 0; i < 7; i++) {
+        const k = ymd(d);
+        const n = plan.days[k] ? plan.days[k][0] : 0;
+        const rec = cache[k] || all[k] || {};
+        const marks = Object.values(rec.m || {});
+        const ww = marks.filter(x => x === "w").length, ss = marks.filter(x => x === "s").length;
+        let cls = "hm-empty";
+        if (ww + ss === 0) cls = n ? "hm-planned" : "hm-none";
+        else if (ss === 0) cls = "hm-ok";
+        else if (ww === 0) cls = "hm-bad";
+        else cls = "hm-mixed";
+        col.push(`<div class="hm-cell ${cls}" title="${k}"></div>`);
+        d.setDate(d.getDate() + 1);
+      }
+      cols.push(`<div class="hm-col">${col.join("")}</div>`);
+    }
+    heat = `<div class="sec">Семестр в клетках</div><div class="hm">${cols.join("")}</div>
+      <div class="hm-legend">
+        <span><i class="hm-ok"></i>посещено</span>
+        <span><i class="hm-bad"></i>прогул</span>
+        <span><i class="hm-mixed"></i>смешанно</span>
+        <span><i class="hm-planned"></i>план</span>
+      </div>`;
+  }
   const ent = Object.entries(subj);
   const rate = v => v.s / (v.w + v.s);
   ent.sort((a, b) => {
     const an = a[1].w + a[1].s, bn = b[1].w + b[1].s;
-    if (!an !== !bn) return an ? -1 : 1;
+    if ((an > 0) !== (bn > 0)) return an > 0 ? -1 : 1;
     return an ? rate(b[1]) - rate(a[1]) : a[0].localeCompare(b[0], "ru");
   });
   const rows = ent.map(([t, v]) => {
     const n = v.w + v.s;
-    if (!n) return `<div class="sub e"><div class="l"><span>${esc(t)}</span><span>нет отметок</span></div><div class="bar"></div></div>`;
+    const color = subjColor(t);
+    if (!n) return `<div class="sub e"><div class="l"><span><span class="risk" style="background:${color}"></span>${esc(t)}</span><span>нет отметок</span></div><div class="bar"></div></div>`;
     const p = Math.round(v.s / n * 100);
-    return `<div class="sub"><div class="l"><span>${esc(t)}</span><span>${p}% · ${v.s} из ${n}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
+    const sk2 = canSkip(v, MIN_RATE);
+    const r = riskOf(v, MIN_RATE);
+    const tail = sk2 > 0 ? `можно пропустить ${sk2}` : "на грани";
+    return `<div class="sub"><div class="l"><span><span class="risk ${r}"></span>${esc(t)}</span><span>${p}% · ${tail}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
   }).join("");
   const wrows = Object.entries(weeks).sort().reverse().slice(0, 6).map(([k, v]) => {
     const n = v.w + v.s, p = Math.round(v.s / n * 100), d = parseYmd(k);
     return `<div class="sub"><div class="l"><span>Неделя с ${d.getDate()} ${MONTHS[d.getMonth()]}</span><span>${p}% · ${v.s} из ${n}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
   }).join("");
+
   app.innerHTML = header(`Группа ${esc(prof.gn)}`) + (tot ? `
     <div class="hero">${ring}<div class="cnt"><p><span class="dot" style="background:var(--ok)"></span><b>${w}</b>присутствовал</p>
     <p><span class="dot" style="background:var(--bad)"></span><b>${s}</b>отсутствовал</p>
     ${c ? `<p><span class="dot" style="background:var(--amb)"></span><b>${c}</b>отменили</p>` : ""}<p><b>${tot}</b>учтено пар</p></div></div>` :
     `<div class="empty"><b>Пока пусто</b>Отметьте первые пары на вкладке «Расписание»</div>`) +
-    semBlock + (rows ? `<div class="sec">По предметам</div>${rows}` : "") + (wrows ? `<div class="sec">По неделям</div>${wrows}` : "");
+    streakBlock + semBlock + heat + (rows ? `<div class="sec">По предметам</div>${rows}` : "") + (wrows ? `<div class="sec">По неделям</div>${wrows}` : "");
+
+  const rf = app.querySelector("[data-rf]");
+  if (rf) rf.onclick = async () => { planMem = null; buzz(); await loadPlan(true); render(); };
 }
 
-// ───── Профиль: имя и группа ─────
-const STATIC_GROUPS = [[["9a2f96b5-5dd8-11ef-9bc2-c6fea011313f","11Б242"],["9749704b-5ddb-11ef-9bc2-c6fea011313f","11ЗБ241"],["5bbbaadb-5dd8-11ef-9bc2-c6fea011313f","11ЗЕМ242"],["ba556022-3d63-11ee-9626-00155d879809","11ЗПд231"],["cdba9535-5ddb-11ef-9bc2-c6fea011313f","11ЗПд241"],["4605135d-79b7-11f0-9fa9-c6fea011313f","11ЗПд251"],["526b5abc-96ec-11f1-808b-c6fea011313f","11ЗПд261"],["4afb8263-5dd7-11ef-9bc2-c6fea011313f","11ОИБ242"],["41a45c05-79b4-11f0-9fa9-c6fea011313f","11ОИБ252"],["b574ab0c-9623-11f1-808b-c6fea011313f","11ОИБ262"],["9ef18ac7-5dd9-11ef-9bc2-c6fea011313f","11ПД246"],["6038661b-5ddb-11ef-9bc2-c6fea011313f","11ПД247"],["68e44f61-5ddb-11ef-9bc2-c6fea011313f","11ПД248"],["f13f8843-79b6-11f0-9fa9-c6fea011313f","11ПД255"],["fedfbae3-79b6-11f0-9fa9-c6fea011313f","11ПД256"],["17132fae-96ec-11f1-808b-c6fea011313f","11ПД267"],["1e83081e-96ec-11f1-808b-c6fea011313f","11ПД268"],["27809ec3-96ec-11f1-808b-c6fea011313f","11ПД269"],["d46d0901-5dd7-11ef-9bc2-c6fea011313f","11ССА242"],["a9de360d-79b4-11f0-9fa9-c6fea011313f","11ССА253"],["8a5d0cba-96e6-11f1-808b-c6fea011313f","11Ю261"],["b69945f3-5dd8-11ef-9bc2-c6fea011313f","9Б241"],["2b87b563-79b6-11f0-9fa9-c6fea011313f","9Б251"],["0e5f76a6-96e6-11f1-808b-c6fea011313f","9Б261"],["f8ce4275-79b7-11f0-9fa9-c6fea011313f","9БАС251"],["b76a10f4-96d0-11f1-808b-c6fea011313f","9БАС261"],["be6ddfc6-96d0-11f1-808b-c6fea011313f","9БАС262"],["e988bcad-5dd8-11ef-9bc2-c6fea011313f","9БД241"],["f7b84a19-5dd8-11ef-9bc2-c6fea011313f","9БД242"],["9ce44a71-7c18-11f0-9280-c6fea011313f","9БД251"],["2bc46853-96e6-11f1-808b-c6fea011313f","9БД261"],["34c00768-96e6-11f1-808b-c6fea011313f","9БД262"],["a93e7ff5-79b5-11f0-9fa9-c6fea011313f","9Веб251"],["8316999c-96d0-11f1-808b-c6fea011313f","9Веб261"],["907ec46c-96d0-11f1-808b-c6fea011313f","9Веб262"],["71d4f044-3cc0-11ee-9626-00155d879809","9ЗЕМ231"],["43c85965-5dd8-11ef-9bc2-c6fea011313f","9ЗЕМ241"],["e926aa77-79b5-11f0-9fa9-c6fea011313f","9ЗЕМ251"],["b8f69710-96e5-11f1-808b-c6fea011313f","9ЗЕМ261"],["38ffbdff-79b8-11f0-9fa9-c6fea011313f","9ИИ251"],["92b8609c-96e5-11f1-808b-c6fea011313f","9ИИ261"],["71d4f046-3cc0-11ee-9626-00155d879809","9ИСиП231"],["14bdf5dd-5dd8-11ef-9bc2-c6fea011313f","9ИСиП241"],["1f1350ed-5dd8-11ef-9bc2-c6fea011313f","9ИСиП242"],["d1f12915-79b4-11f0-9fa9-c6fea011313f","9ИСиП251"],["e4dd90a3-79b4-11f0-9fa9-c6fea011313f","9ИСиП252"],["71d4f045-3cc0-11ee-9626-00155d879809","9ОИБ231"],["ebea982b-5dd6-11ef-9bc2-c6fea011313f","9ОИБ241"],["6e7fe7e7-79af-11f0-9fa9-c6fea011313f","9ОИБ251"],["3a36fb4e-9623-11f1-808b-c6fea011313f","9ОИБ261"],["71d4f047-3cc0-11ee-9626-00155d879809","9ПД231"],["71d4f04e-3cc0-11ee-9626-00155d879809","9ПД232"],["71d4f04f-3cc0-11ee-9626-00155d879809","9ПД233"],["71d4f050-3cc0-11ee-9626-00155d879809","9ПД234"],["75344111-5dd9-11ef-9bc2-c6fea011313f","9ПД241"],["22e7a871-5ddb-11ef-9bc2-c6fea011313f","9ПД242"],["2d198c2d-5ddb-11ef-9bc2-c6fea011313f","9ПД243"],["355c66cd-5ddb-11ef-9bc2-c6fea011313f","9ПД244"],["3e02a66f-5ddb-11ef-9bc2-c6fea011313f","9ПД245"],["9d5e226b-79b6-11f0-9fa9-c6fea011313f","9ПД251"],["a79c3e53-79b6-11f0-9fa9-c6fea011313f","9ПД252"],["c4e19481-79b6-11f0-9fa9-c6fea011313f","9ПД253"],["75a967fa-8540-11f0-99bb-c6fea011313f","9ПД254"],["d204f674-96eb-11f1-808b-c6fea011313f","9ПД261"],["de854c0a-96eb-11f1-808b-c6fea011313f","9ПД262"],["e3f98cf2-96eb-11f1-808b-c6fea011313f","9ПД263"],["ebc01fc6-96eb-11f1-808b-c6fea011313f","9ПД264"],["f5809c8c-96eb-11f1-808b-c6fea011313f","9ПД265"],["fc2b4e9a-96eb-11f1-808b-c6fea011313f","9ПД266"],["c5597c5c-9630-11f1-808b-c6fea011313f","9РУП261"],["29e7d1a3-5dd9-11ef-9bc2-c6fea011313f","9СД241"],["f5645577-5dd7-11ef-9bc2-c6fea011313f","9ССА241"],["778a9e97-79b4-11f0-9fa9-c6fea011313f","9ССА251"],["8c0e6ff9-79b4-11f0-9fa9-c6fea011313f","9ССА252"],["5d3c9ff7-962f-11f1-808b-c6fea011313f","9ССА261"],["682ec205-962f-11f1-808b-c6fea011313f","9ССА262"],["bc39becf-5dda-11ef-9bc2-c6fea011313f","9ТД241"],["51838961-79b6-11f0-9fa9-c6fea011313f","9ТД251"],["542ef69c-96e6-11f1-808b-c6fea011313f","9ТД261"],["3afb102f-1ea1-11ed-abe0-00155d879809","9ТОР221"],["dd65e19a-96c4-11f1-808b-c6fea011313f","9ТЭС261"],["552bae67-5dd9-11ef-9bc2-c6fea011313f","9Ф241"],["8ca671c5-7c19-11f0-9280-c6fea011313f","9ЭК251"],["e2bc6108-96e5-11f1-808b-c6fea011313f","9ЭК261"],["33f4efbd-5dda-11ef-9bc2-c6fea011313f","9Ю241"],["41cb868b-5dda-11ef-9bc2-c6fea011313f","9Ю242"],["6f0ae375-79b6-11f0-9fa9-c6fea011313f","9Ю251"],["14df0b97-11db-11ec-ad2e-00155d879809","Бд БЖД юноши"],["14df0b96-11db-11ec-ad2e-00155d879809","ПСО БЖД юноши"]]]; // <-- Вставьте сюда массив групп со страницы ?groups=1 вместо []
+// ───── Профиль ─────
+const STATIC_GROUPS = [];  // ← вставьте массив групп со страницы ?groups=1 или оставьте пустым (загрузится с бота)
 
-// Массив может быть случайно обёрнут в лишний уровень [[...]] — нормализуем
 const FLAT_GROUPS = Array.isArray(STATIC_GROUPS[0]) && Array.isArray(STATIC_GROUPS[0][0]) ? STATIC_GROUPS[0] : STATIC_GROUPS;
 let groups = FLAT_GROUPS.length ? FLAT_GROUPS : null;
+
 async function loadGroups() {
   if (groups && groups.length) return groups;
   try {
-    const r = await fetch(PROXY + "/?groups=1");
+    const r = await timeoutFetch(PROXY + "/?groups=1", {}, 8000);
     const data = await r.json();
-    if (Array.isArray(data) && data.length) groups = data;
+    if (Array.isArray(data) && data.length) {
+      groups = data;
+      try { await store.set("groups", { t: Date.now(), list: data }); } catch (e) {}
+    }
   } catch (e) {}
+  if (!groups || !groups.length) {
+    const c = await store.get("groups");
+    if (c && c.list) groups = c.list;
+  }
   return groups || [];
 }
 
@@ -387,19 +672,14 @@ async function openSheet() {
     <p class="er" id="er"></p>
     <button class="sv" id="sv">Сохранить</button>`;
   $("ov").classList.add("on");
-
   const list = await loadGroups();
   const inp = $("pg"), box = $("glist");
-
-  // Если под полем мало места (клавиатура телефона закрывает низ экрана),
-  // список подсказок открываем НАД полем ввода
   const placeBox = () => {
     if (box.style.display === "none") return;
     const r = inp.getBoundingClientRect();
     const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
     box.classList.toggle("up", r.bottom + 180 > vh);
   };
-
   const showHints = () => {
     const val = norm(inp.value);
     if (!val || !list.length) { box.style.display = "none"; return; }
@@ -409,8 +689,6 @@ async function openSheet() {
     box.style.display = "block";
     placeBox();
     box.querySelectorAll("[data-g]").forEach(el => {
-      // pointerdown с preventDefault: на телефоне не даём input потерять фокус,
-      // пока срабатывает тап (иначе клик «съезжает» и подсказка не выбирается)
       el.addEventListener("pointerdown", e => {
         e.preventDefault();
         inp.value = el.dataset.g;
@@ -420,14 +698,12 @@ async function openSheet() {
       el.onclick = () => { inp.value = el.dataset.g; box.style.display = "none"; };
     });
   };
-
   inp.oninput = showHints;
   inp.onfocus = () => { showHints(); placeBox(); };
   window.addEventListener("resize", placeBox);
   if (window.visualViewport) window.visualViewport.addEventListener("resize", placeBox);
   $("sv").onclick = saveProfile;
 }
-
 async function saveProfile() {
   const name = $("pn").value.trim(), gn = $("pg").value.trim();
   let g = prof.g, gname = prof.gn;
@@ -437,7 +713,7 @@ async function saveProfile() {
     const pref = list.filter(x => norm(x[1]).startsWith(key));
     const hit = list.find(x => norm(x[1]) === key) || (pref.length === 1 ? pref[0] : null);
     if (!hit) {
-      $("er").textContent = list.length ? "Такой группы нет в списке колледжа. Выберите из подсказок." : "Список групп не загрузился. Обновите воркер (worker.js) и попробуйте снова.";
+      $("er").textContent = list.length ? "Такой группы нет в списке колледжа. Выберите из подсказок." : "Список групп не загрузился. Проверьте воркер.";
       return;
     }
     g = hit[0]; gname = hit[1];
@@ -449,9 +725,9 @@ async function saveProfile() {
   $("ov").classList.remove("on");
   buzz("medium"); render();
 }
-
 $("ov").onclick = e => { if (e.target.id === "ov") $("ov").classList.remove("on"); };
 $("app").addEventListener("click", e => { if (e.target.closest("#av")) openSheet(); });
+
 // ───── Экран «Сессия» ─────
 async function viewSession() {
   const app = $("app");
@@ -469,11 +745,20 @@ async function viewSession() {
     return `<div class="ex ${n < 0 ? "past" : ""}"><div class="dt"><b>${d.getDate()}</b>${MONTHS[d.getMonth()].slice(0, 3)}</div>
       <div class="ti"><h3>${esc(x.t)}</h3><p>${esc(meta)}</p></div><div class="cd">${cd}</div>${x.man ? `<button class="rm" data-rm="${x.i}" aria-label="Удалить">✕</button>` : ""}</div>`;
   }).join("");
+  const botCta = `<div class="botcta" id="botcta"><div class="ic">🔔</div><div class="tx"><b>Уведомления в Telegram</b><small>Утренняя сводка и напоминания</small></div></div>`;
   app.innerHTML = header("Экзамены и зачёты") + (cards || `<div class="empty"><b>Дат пока нет</b>В расписании экзамены не найдены. Добавьте их вручную.</div>`) +
-    `<div class="acts"><button class="sv" id="ax">Добавить экзамен</button><button class="ghost" id="rf">Обновить из расписания</button></div>`;
+    `<div class="acts"><button class="sv" id="ax">Добавить экзамен</button><button class="ghost" id="rf">Обновить из расписания</button><button class="ghost" id="ics">📅 Экспорт в календарь (.ics)</button></div>` + botCta;
   $("ax").onclick = openExamSheet;
   $("rf").onclick = async () => { planMem = null; await loadPlan(true); render(); };
-  app.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => { manual.splice(+b.dataset.rm, 1); await store.set("exams", manual); render(); });
+  $("ics").onclick = exportICS;
+  $("botcta").onclick = () => { try { tg.openTelegramLink(BOT + "?start=sub"); } catch (e) { window.open(BOT, "_blank"); } };
+  app.querySelectorAll("[data-rm]").forEach(b => b.onclick = async () => {
+    const idx = +b.dataset.rm;
+    const removed = manual.splice(idx, 1)[0];
+    await store.set("exams", manual);
+    showToast("Экзамен удалён", async () => { manual.splice(idx, 0, removed); await store.set("exams", manual); render(); });
+    render();
+  });
 }
 function openExamSheet() {
   const opts = (planMem ? planMem.list : []).map(t => `<option value="${esc(t)}">`).join("");
@@ -491,17 +776,97 @@ function openExamSheet() {
   };
 }
 
+// ───── Экспорт ICS ─────
+async function exportICS() {
+  const btn = $("ics");
+  btn.disabled = true; btn.textContent = "Готовим файл…";
+  try {
+    const now = new Date();
+    const from = new Date(now.getFullYear(), now.getMonth(), 1);
+    const to = new Date(now.getFullYear(), now.getMonth() + 2, 0);
+    const all = [];
+    for (let a = new Date(from); a <= to;) {
+      let b = new Date(a); b.setDate(b.getDate() + 30); if (b > to) b = new Date(to);
+      try { all.push(...await fetchRange(a, b)); } catch (e) {}
+      a = new Date(b); a.setDate(a.getDate() + 1);
+    }
+    const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+    const escd = s => String(s || "").replace(/[\\;,]/g, "\\$&").replace(/\n/g, "\\n");
+    const dt = d => d.replace(/-/g, "");
+    const tm = t => t.replace(":", "") + "00";
+    const L = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//asiec-tracker//RU", "CALSCALE:GREGORIAN",
+      "METHOD:PUBLISH", `X-WR-CALNAME:${escd(prof.gn)}`
+    ];
+    for (const l of all) {
+      if (!l.d || !l.s || !l.e) continue;
+      L.push("BEGIN:VEVENT");
+      L.push(`UID:${dt(l.d)}-${l.n}@asiec`);
+      L.push(`DTSTAMP:${stamp}`);
+      L.push(`DTSTART:${dt(l.d)}T${tm(l.s)}`);
+      L.push(`DTEND:${dt(l.d)}T${tm(l.e)}`);
+      L.push(`SUMMARY:${escd(l.t)}`);
+      if (l.r) L.push(`LOCATION:${escd(l.r)}`);
+      if (l.p) L.push(`DESCRIPTION:${escd(l.p)}`);
+      L.push("END:VEVENT");
+    }
+    L.push("END:VCALENDAR");
+    const blob = new Blob([L.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `asiec-${prof.gn}-${ymd(new Date())}.ics`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    showToast("Файл календаря готов", null);
+    buzz("medium");
+  } catch (e) {
+    showToast("Не удалось сформировать .ics", null);
+  }
+  btn.disabled = false; btn.textContent = "📅 Экспорт в календарь (.ics)";
+}
+
+// ───── Deep-link ─────
+function applyDeepLink() {
+  try {
+    const url = new URL(location.href);
+    const q = url.searchParams;
+    const start = (tg && tg.initDataUnsafe && tg.initDataUnsafe.start_param) || "";
+    const dParam = q.get("date") || (/^d:(\d{4}-\d{2}-\d{2})$/.exec(start) || [])[1];
+    const tParam = q.get("tab") || (/^t:(\d)$/.exec(start) || [])[1];
+    const vParam = q.get("view");
+    if (dParam && /^\d{4}-\d{2}-\d{2}$/.test(dParam)) sel = parseYmd(dParam);
+    if (tParam === "1" || tParam === "2" || tParam === "3") tab = +tParam;
+    if (vParam === "week") viewMode = "week";
+  } catch (e) {}
+}
+
+// ───── Рендер/табы/инициализация ─────
 function render() { tab === 1 ? viewDay() : tab === 2 ? viewStats() : viewSession(); }
-const setTab = n => { tab = n; $("t1").classList.toggle("on", n === 1); $("t2").classList.toggle("on", n === 2); $("t3").classList.toggle("on", n === 3); buzz(); render(); };
-$("t1").onclick = () => setTab(1); $("t2").onclick = () => setTab(2); $("t3").onclick = () => setTab(3);
+const setTab = n => {
+  tab = n;
+  $("t1").classList.toggle("on", n === 1);
+  $("t2").classList.toggle("on", n === 2);
+  $("t3").classList.toggle("on", n === 3);
+  buzz(); render();
+};
+$("t1").onclick = () => setTab(1);
+$("t2").onclick = () => setTab(2);
+$("t3").onclick = () => setTab(3);
 
 (async () => {
+  try { await migrate(); } catch (e) {}
   const p = await store.get("profile");
   let first = false;
   if (p && p.g) prof = p;
   else { const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; prof.name = (u && u.first_name) || ""; first = true; }
+  applyDeepLink();
   render();
   if (first) openSheet();
+
+  // Service Worker
+  if ("serviceWorker" in navigator) {
+    try { navigator.serviceWorker.register("./sw.js"); } catch (e) {}
+  }
 })();
 </script>
 </body>
