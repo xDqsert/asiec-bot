@@ -58,7 +58,21 @@ body{background:radial-gradient(900px 500px at 80% -10%,#2a2d6b 0,transparent 60
 .btns button:active{transform:scale(.97)}
 .w .btns .go{background:var(--ok);border-color:var(--ok);color:#0c2a20}
 .s .btns .no{background:var(--bad);border-color:var(--bad);color:#3a0d17}
-.cxw{display:flex;justify-content:flex-end;margin-top:8px}
+.cxw{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.g5{--gc:#5fd6a4}.g4{--gc:#f2b84b}.g3{--gc:#5aa9ff}.g2{--gc:#ff6b7a}
+.gr{display:flex;gap:7px}
+.gr button{width:32px;height:32px;padding:0;border-radius:50%;border:1.5px solid var(--gc);background:none;color:var(--gc);font:700 13px Unbounded;transition:all .15s}
+.gr button.on{background:var(--gc);color:#10142b;box-shadow:0 0 0 3px color-mix(in srgb,var(--gc) 25%,transparent)}
+.gr button:active{transform:scale(.92)}
+.gst{display:flex;gap:10px;margin-bottom:6px}
+.gavg{flex:none;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px 16px;text-align:center}
+.gavg b{display:block;font:700 28px Unbounded;color:var(--gc)}
+.gavg span{font-size:11px;color:var(--mut)}
+.gcnt{flex:1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.gc{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 0;text-align:center}
+.gc b{display:block;font:700 18px Unbounded;color:var(--gc)}
+.gc span{font-size:11px;color:var(--mut)}
+.gb{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:10px;background:var(--gc);color:#10142b;font:700 11px Unbounded;vertical-align:middle}
 .cx{height:28px;padding:0 13px;border-radius:14px;border:1px dashed #6b5a2e;background:none;color:var(--amb);font:500 12px Onest;transition:all .15s}
 .c .cx{background:var(--amb);border:1px solid var(--amb);color:#2d2208;font-weight:600}
 .empty{text-align:center;padding:60px 20px;color:var(--mut)}
@@ -399,6 +413,20 @@ async function markAll(k) {
   render();
 }
 
+async function grade(k, n, v) {
+  const rec = cache[k]; if (!rec) return;
+  rec.gr = rec.gr || {};
+  const prevG = rec.gr[n], prevM = rec.m[n];
+  if (prevG === v) delete rec.gr[n]; else { rec.gr[n] = v; rec.m[n] = "w"; }
+  rec.g = prof.g; buzz("light");
+  await setDay(k, rec);
+  showToast(prevG === v ? "Оценка снята" : `Оценка ${v}`, async () => {
+    if (prevG) rec.gr[n] = prevG; else delete rec.gr[n];
+    if (prevM) rec.m[n] = prevM; else delete rec.m[n];
+    await setDay(k, rec); render();
+  });
+  render();
+}
 function showToast(text, undo) {
   const el = $("toast");
   if (toastTimer) clearTimeout(toastTimer);
@@ -496,7 +524,7 @@ async function viewDay() {
         <div class="row"><div class="tm">${l.s}<span>${l.e}</span></div>
         <div class="ti"><h3>${esc(l.t)}</h3><p>${esc([l.p, l.r].filter(Boolean).join(" · "))}</p></div></div>
         <div class="btns"><button class="go" data-m="${l.n}:w">Присутствовал</button><button class="no" data-m="${l.n}:s">Отсутствовал</button></div>
-        <div class="cxw"><button class="cx" data-m="${l.n}:c">Отменили</button></div></div>`).join("");
+        <div class="cxw"><div class="gr">${[5, 4, 3, 2].map(g => `<button class="g${g} ${rec.gr && rec.gr[l.n] === g ? "on" : ""}" data-gr="${l.n}:${g}" aria-label="Оценка ${g}">${g}</button>`).join("")}</div><button class="cx" data-m="${l.n}:c">Отменили</button></div></div>`).join("");
   }
   if (tab !== 1) return;
   app.innerHTML = head + body;
@@ -510,6 +538,7 @@ function bindDay() {
   app.querySelectorAll("[data-v]").forEach(b => b.onclick = () => { viewMode = b.dataset.v; buzz(); render(); });
   app.querySelectorAll("[data-m]").forEach(b => b.onclick = () => { const [n, v] = b.dataset.m.split(":"); mark(ymd(sel), +n, v); });
   app.querySelectorAll("[data-all]").forEach(b => b.onclick = () => markAll(b.dataset.all));
+  app.querySelectorAll("[data-gr]").forEach(b => b.onclick = () => { const [n, g] = b.dataset.gr.split(":"); grade(ymd(sel), +n, +g); });
 }
 
 async function viewStats() {
@@ -518,11 +547,14 @@ async function viewStats() {
   const [all, plan, sk] = await Promise.all([store.all(), loadPlan(), streak()]);
   const list = plan.list;
   let w = 0, s = 0, c = 0, sm = 0; const subj = {}, weeks = {};
+  const gc = { 5: 0, 4: 0, 3: 0, 2: 0 }; let gs = 0, gn = 0; const gsub = {};
   list.forEach(t => subj[t] = { w: 0, s: 0 });
   for (const k in all) {
     const rec = cache[k] || all[k]; if (!mine(rec) || !rec.l) continue;
     for (const l of rec.l) {
-      const v = rec.m[l.n]; if (!v) continue;
+      const v = rec.m[l.n], gv = rec.gr && rec.gr[l.n];
+      if (gv && v !== "c" && gc[gv] !== undefined) { gc[gv]++; gs += gv; gn++; const q = gsub[l.t] || (gsub[l.t] = { s: 0, n: 0 }); q.s += gv; q.n++; }
+      if (!v) continue;
       if (v === "c") { c++; continue; }
       (subj[l.t] = subj[l.t] || { w: 0, s: 0 })[v]++;
       if (v === "w") w++; else { s++; sm += toMin(l.e) - toMin(l.s); }
@@ -532,7 +564,7 @@ async function viewStats() {
   if (tab !== 2) return;
   const tot = w + s, pct = tot ? Math.round(s / tot * 100) : 0, C = 2 * Math.PI * 54;
   const ring = `<div class="ring"><svg width="128" height="128" viewBox="0 0 128 128"><circle cx="64" cy="64" r="54" fill="none" stroke="#5fd6a4" stroke-width="12" opacity=".9"/>
-    <circle cx="64" cy="64" r="54" fill="none" stroke="#ff6b7a" stroke-width="12" stroke-linecap="round" stroke-dasharray="${C * pct / 100} ${C}"/></svg>
+    <circle cx="64" cy="64" r="54" fill="none" stroke="#ff6b7a" stroke-width="12" stroke-linecap="${pct ? "round" : "butt"}" stroke-dasharray="${C * pct / 100} ${C}"/></svg>
     <div><span class="big">${pct}%</span><small>прогулов</small></div></div>`;
   const today = ymd(new Date()); let tn = 0, tm = 0, pn = 0;
   for (const d in plan.days) { const x = plan.days[d]; tn += x[0]; tm += x[1]; if (d < today) pn += x[0]; }
@@ -579,15 +611,21 @@ async function viewStats() {
     if ((an > 0) !== (bn > 0)) return an > 0 ? -1 : 1;
     return an ? rate(b[1]) - rate(a[1]) : a[0].localeCompare(b[0], "ru");
   });
+  const gcls = a => `g${Math.min(5, Math.max(2, Math.round(a)))}`;
+  const fmtAvg = a => a.toFixed(1).replace(".", ",");
+  const badge = t => { const g = gsub[t]; return g ? `<span class="gb ${gcls(g.s / g.n)}">${fmtAvg(g.s / g.n)}</span>` : ""; };
+  const avgG = gn ? gs / gn : 0;
+  const gBlock = gn ? `<div class="sec">Оценки</div><div class="gst"><div class="gavg ${gcls(avgG)}"><b>${fmtAvg(avgG)}</b><span>средний балл</span></div>
+    <div class="gcnt">${[5, 4, 3, 2].map(g => `<div class="gc g${g}"><b>${g}</b><span>×${gc[g]}</span></div>`).join("")}</div></div>` : "";
   const rows = ent.map(([t, v]) => {
     const n = v.w + v.s;
     const color = subjColor(t);
-    if (!n) return `<div class="sub e"><div class="l"><span><span class="risk" style="background:${color}"></span>${esc(t)}</span><span>нет отметок</span></div><div class="bar"></div></div>`;
+    if (!n) return `<div class="sub e"><div class="l"><span><span class="risk" style="background:${color}"></span>${esc(t)}${badge(t)}</span><span>нет отметок</span></div><div class="bar"></div></div>`;
     const p = Math.round(v.s / n * 100);
     const sk2 = canSkip(v, MIN_RATE);
     const r = riskOf(v, MIN_RATE);
     const tail = sk2 > 0 ? `можно пропустить ${sk2}` : r === "r-bad" ? "ниже нормы" : "на грани";
-    return `<div class="sub"><div class="l"><span><span class="risk ${r}"></span>${esc(t)}</span><span>${p}% · ${tail}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
+    return `<div class="sub"><div class="l"><span><span class="risk ${r}"></span>${esc(t)}${badge(t)}</span><span>${p}% · ${tail}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
   }).join("");
   const wrows = Object.entries(weeks).sort().reverse().slice(0, 6).map(([k, v]) => {
     const n = v.w + v.s, p = Math.round(v.s / n * 100), d = parseYmd(k);
@@ -599,7 +637,7 @@ async function viewStats() {
     <p><span class="dot" style="background:var(--bad)"></span><b>${s}</b>отсутствовал</p>
     ${c ? `<p><span class="dot" style="background:var(--amb)"></span><b>${c}</b>отменили</p>` : ""}<p><b>${tot}</b>учтено пар</p></div></div>` :
     `<div class="empty"><b>Пока пусто</b>Отметьте первые пары на вкладке «Расписание»</div>`) +
-    streakBlock + semBlock + heat + (rows ? `<div class="sec">По предметам</div>${rows}` : "") + (wrows ? `<div class="sec">По неделям</div>${wrows}` : "");
+    gBlock + streakBlock + semBlock + heat + (rows ? `<div class="sec">По предметам</div>${rows}` : "") + (wrows ? `<div class="sec">По неделям</div>${wrows}` : "");
 
   const rf = app.querySelector("[data-rf]");
   if (rf) rf.onclick = async () => { planMem = null; buzz(); await loadPlan(true); render(); };
