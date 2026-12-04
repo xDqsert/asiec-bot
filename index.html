@@ -114,7 +114,10 @@ body{background:radial-gradient(900px 500px at 80% -10%,#2a2d6b 0,transparent 60
 .sheet label{display:block;color:var(--mut);font-size:13px;margin:12px 2px 6px}
 .sheet input{width:100%;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);padding:0 14px;font:500 15px Onest;outline:none}
 .sheet input:focus{border-color:var(--acc)}
-#glist.up{top:auto!important;bottom:calc(100% + 6px)}
+#glist{display:none;position:absolute;left:0;right:0;bottom:calc(100% + 8px);max-height:220px;overflow-y:auto;padding:6px;background:linear-gradient(180deg,#2c2f72,#1f2347);border:1.5px solid var(--acc);border-radius:18px;z-index:20;box-shadow:0 -14px 34px rgba(8,8,36,.65),0 0 0 4px rgba(124,108,255,.16)}
+#glist .gi{padding:12px 14px;border-radius:12px;font:500 15px Onest;color:var(--tx);cursor:pointer}
+#glist .gi+.gi{margin-top:2px}
+#glist .gi:hover,#glist .gi:active{background:var(--acc);color:#fff}
 .er{color:var(--bad);font-size:13px;margin:10px 2px 0;min-height:18px}
 .sv{width:100%;height:46px;margin-top:8px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 15px Onest}
 .hm{display:flex;gap:3px;overflow-x:auto;padding:6px 0;scrollbar-width:none}
@@ -630,7 +633,7 @@ async function openSheet() {
     <label for="pg">Группа</label>
     <div style="position:relative">
       <input id="pg" autocomplete="off" value="${esc(prof.gn)}" placeholder="Начните вводить, например 9бд">
-      <div id="glist" style="display:none;position:absolute;left:0;right:0;top:50px;max-height:170px;overflow-y:auto;background:var(--card);border:1.5px solid var(--acc);border-radius:14px;z-index:20"></div>
+      <div id="glist"></div>
     </div>
     <p class="er" id="er"></p>
     <button class="sv" id="sv">Сохранить</button>`;
@@ -638,17 +641,14 @@ async function openSheet() {
   const list = await loadGroups();
   const inp = $("pg"), box = $("glist");
   const placeBox = () => {
-    if (box.style.display === "none") return;
-    const r = inp.getBoundingClientRect();
-    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
-    box.classList.toggle("up", r.bottom + 180 > vh);
+    return;
   };
   const showHints = () => {
     const val = norm(inp.value);
     if (!val || !list.length) { box.style.display = "none"; return; }
     const hits = list.filter(x => norm(x[1]).includes(val)).slice(0, 15);
     if (!hits.length) { box.style.display = "none"; return; }
-    box.innerHTML = hits.map(x => `<div data-g="${esc(x[1])}" style="padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px">${esc(x[1])}</div>`).join("");
+    box.innerHTML = hits.map(x => `<div class="gi" data-g="${esc(x[1])}">${esc(x[1])}</div>`).join("");
     box.style.display = "block";
     placeBox();
     box.querySelectorAll("[data-g]").forEach(el => {
