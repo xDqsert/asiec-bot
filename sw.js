@@ -1,50 +1,32 @@
-// Service Worker для offline
-const CACHE = "asiec-v1";
-const SHELL = ["./", "./index.html", "./manifest.json"];
+// Service Worker: сначала сеть, кеш только как запасной вариант (чтобы обновления доходили сразу)
+const CACHE = "asiec-v2";
 
-self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL).catch(() => {})));
-  self.skipWaiting();
-});
+self.addEventListener("install", () => self.skipWaiting());
 
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks =>
-    Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))
-  ).then(() => self.clients.claim()));
+  e.waitUntil(
+    caches.keys()
+      .then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(() => self.clients.claim())
+  );
 });
 
 self.addEventListener("fetch", e => {
-  const url = new URL(e.request.url);
+  const req = e.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  const mine = url.origin === location.origin;
+  const proxy = url.hostname.endsWith("workers.dev");
+  if (!mine && !proxy) return;
 
-  // Прокси-запросы: network-first, кеш на 30 мин
-  if (url.hostname.includes("workers.dev") || url.hostname.includes("asiec")) {
-    e.respondWith((async () => {
-      try {
-        const r = await fetch(e.request);
-        const c = await caches.open(CACHE);
-        c.put(e.request, r.clone());
-        return r;
-      } catch (err) {
-        const cached = await caches.match(e.request);
-        return cached || new Response("", { status: 503 });
-      }
-    })());
-    return;
-  }
-
-  // Свой аппшик: cache-first
-  if (url.origin === location.origin) {
-    e.respondWith((async () => {
-      const cached = await caches.match(e.request);
-      if (cached) return cached;
-      try {
-        const r = await fetch(e.request);
-        const c = await caches.open(CACHE);
-        c.put(e.request, r.clone());
-        return r;
-      } catch (err) {
-        return (await caches.match("./index.html")) || new Response("", { status: 503 });
-      }
-    })());
-  }
+  e.respondWith((async () => {
+    try {
+      const r = await fetch(req, mine ? { cache: "no-cache" } : undefined);
+      if (r.ok) { const c = await caches.open(CACHE); c.put(req, r.clone()); }
+      return r;
+    } catch (err) {
+      const cached = await caches.match(req);
+      return cached || new Response("", { status: 503 });
+    }
+  })());
 });

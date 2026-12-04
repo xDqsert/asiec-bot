@@ -151,7 +151,7 @@ button:focus-visible,input:focus-visible{outline:2px solid #fff;outline-offset:2
 const GROUP = "9оиб251";
 const GROUP_ID = "6e7fe7e7-79af-11f0-9fa9-c6fea011313f";
 const RAS = "https://services.asiec.ru/ras/ras.php";
-const PROXY = "https://asiecbot.balandabebe.workers.dev/"; // ⬅️ ПРОВЕРЬТЕ ЭТУ ССЫЛКУ
+const PROXY = "https://asiecbot.balandabebe.workers.dev";
 const BOT = "https://t.me/asiecproe_bot"; // ⬅️ ВСТАВЬТЕ ССЫЛКУ НА ВАШЕГО БОТА
 const MIN_RATE = 0.75;
 
@@ -190,25 +190,27 @@ const store = {
     else { try { localStorage.removeItem(k); } catch (e) {} r(); }
   }),
   all: () => new Promise(r => {
-    if (cloud) cloud.getKeys((e, ks) => {
-      ks = (ks || []).filter(k => k.startsWith("m-"));
-      if (!ks.length) return r({});
-      cloud.getItems(ks, (e2, o) => {
-        const out = {};
-        for (const k in (o || {})) {
-          const v = safe(o[k]);
-          if (v) for (const day in v) out[day] = v[day];
-        }
-        r(out);
-      });
-    } else {
+    const take = (out, k, v) => {
+      if (!v) return;
+      if (k.startsWith("d-")) out[k.slice(2)] = v;
+      else if (k.startsWith("m-")) for (const day in v) if (!out[day]) out[day] = v[day];
+    };
+    const want = k => k.startsWith("d-") || k.startsWith("m-");
+    if (cloud) cloud.getKeys(async (e, ks) => {
+      ks = (ks || []).filter(want);
+      const out = {};
+      for (let i = 0; i < ks.length; i += 40) {
+        const part = ks.slice(i, i + 40);
+        await new Promise(res => cloud.getItems(part, (e2, o) => { for (const k in (o || {})) take(out, k, safe(o[k])); res(); }));
+      }
+      r(out);
+    });
+    else {
       const out = {};
       try {
         for (let i = 0; i < localStorage.length; i++) {
           const k = localStorage.key(i);
-          if (!k.startsWith("m-")) continue;
-          const v = safe(localStorage.getItem(k));
-          if (v) for (const day in v) out[day] = v[day];
+          if (want(k)) take(out, k, safe(localStorage.getItem(k)));
         }
       } catch (e) {}
       r(out);
@@ -224,42 +226,15 @@ const store = {
   })
 };
 
+// Один ключ на день: значение в облаке Telegram не может быть больше 4096 символов
 async function getDay(k) {
-  const mo = k.slice(0, 7);
-  const m = await store.get("m-" + mo);
-  if (m && m[k]) return m[k];
-  const old = await store.get("d-" + k);
-  return old;
+  const d = await store.get("d-" + k);
+  if (d) return d;
+  const m = await store.get("m-" + k.slice(0, 7));
+  return m && m[k] ? m[k] : null;
 }
-async function setDay(k, rec) {
-  const mo = k.slice(0, 7);
-  const m = (await store.get("m-" + mo)) || {};
-  m[k] = rec;
-  await store.set("m-" + mo, m);
-}
-
-async function migrate() {
-  const mig = await store.get("mig");
-  if (mig === 2) return;
-  const keys = await store.keys();
-  const old = keys.filter(k => /^d-\d{4}-\d{2}-\d{2}$/.test(k));
-  if (!old.length) { await store.set("mig", 2); return; }
-  const monthly = {};
-  for (const k of old) {
-    const v = await store.get(k);
-    if (!v) continue;
-    const day = k.slice(2);
-    const mo = day.slice(0, 7);
-    (monthly[mo] = monthly[mo] || {})[day] = v;
-  }
-  for (const mo in monthly) {
-    const cur = (await store.get("m-" + mo)) || {};
-    Object.assign(cur, monthly[mo]);
-    await store.set("m-" + mo, cur);
-  }
-  for (const k of old) await store.del(k);
-  await store.set("mig", 2);
-}
+async function setDay(k, rec) { await store.set("d-" + k, rec); }
+async function migrate() {}
 
 // ───── Профиль ─────
 let prof = { name: "", g: GROUP_ID, gn: GROUP };
@@ -361,14 +336,13 @@ function subjColor(t) {
 function riskOf(v, min) {
   const n = v.s + v.w;
   if (!n) return "";
-  const r = v.s / n;
+  const r = v.w / n;
   if (r >= min) return "r-ok";
   if (r >= min - 0.1) return "r-warn";
   return "r-bad";
 }
 function canSkip(v, min) {
-  const allowedW = Math.floor(v.s * (1 - min) / min);
-  return Math.max(0, allowedW - v.w);
+  return Math.max(0, Math.floor(v.w / min - (v.w + v.s)));
 }
 async function streak() {
   const all = await store.all();
@@ -609,7 +583,7 @@ async function viewStats() {
     const p = Math.round(v.s / n * 100);
     const sk2 = canSkip(v, MIN_RATE);
     const r = riskOf(v, MIN_RATE);
-    const tail = sk2 > 0 ? `можно пропустить ${sk2}` : "на грани";
+    const tail = sk2 > 0 ? `можно пропустить ${sk2}` : r === "r-bad" ? "ниже нормы" : "на грани";
     return `<div class="sub"><div class="l"><span><span class="risk ${r}"></span>${esc(t)}</span><span>${p}% · ${tail}</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;
   }).join("");
   const wrows = Object.entries(weeks).sort().reverse().slice(0, 6).map(([k, v]) => {
@@ -839,12 +813,12 @@ $("t2").onclick = () => setTab(2);
 $("t3").onclick = () => setTab(3);
 
 (async () => {
-  try { await migrate(); } catch (e) {}
-  const p = await store.get("profile");
+  const p = await Promise.race([store.get("profile"), new Promise(r => setTimeout(() => r(null), 4000))]);
   let first = false;
   if (p && p.g) prof = p;
   else { const u = tg && tg.initDataUnsafe && tg.initDataUnsafe.user; prof.name = (u && u.first_name) || ""; first = true; }
   applyDeepLink();
+  ["t1", "t2", "t3"].forEach((id, i) => $(id).classList.toggle("on", tab === i + 1));
   render();
   if (first) openSheet();
 
