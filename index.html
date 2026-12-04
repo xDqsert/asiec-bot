@@ -98,7 +98,7 @@ body{background:radial-gradient(900px 500px at 80% -10%,#2a2d6b 0,transparent 60
 .acts{display:grid;gap:8px;margin-top:14px}
 .acts .sv{margin-top:0}
 .ghost{height:44px;border-radius:14px;border:1.5px solid var(--line);background:none;color:var(--tx);font:600 14px Onest}
-.tabs{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0));background:linear-gradient(transparent,var(--bg) 35%)}
+.tabs{position:fixed;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom,0));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -10px 28px rgba(5,6,20,.55);z-index:5}
 .tabs div{max-width:440px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg2);border:1px solid var(--line);border-radius:18px;padding:4px}
 .tabs button{height:42px;border:0;border-radius:14px;background:none;color:var(--mut);font:600 14px Onest}
 .tabs .on{background:var(--acc);color:#fff}
