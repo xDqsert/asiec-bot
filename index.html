@@ -82,6 +82,7 @@ body{background:radial-gradient(900px 500px at 80% -10%,#2a2d6b 0,transparent 60
 .sheet label{display:block;color:var(--mut);font-size:13px;margin:12px 2px 6px}
 .sheet input{width:100%;height:46px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--tx);padding:0 14px;font:500 15px Onest;outline:none}
 .sheet input:focus{border-color:var(--acc)}
+#glist.up{top:auto!important;bottom:calc(100% + 6px)}
 .er{color:var(--bad);font-size:13px;margin:10px 2px 0;min-height:18px}
 .sv{width:100%;height:46px;margin-top:8px;border:0;border-radius:14px;background:var(--acc);color:#fff;font:600 15px Onest}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px}
@@ -124,6 +125,8 @@ const WD = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Вс"];
 const WDF = ["Воскресенье", "Понедельник", "Вторник", "Среда", "Четверг", "Пятница", "Суббота"];
 const MONTHS = ["января","февраля","марта","апреля","мая","июня","июля","августа","сентября","октября","ноября","декабря"];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// Нормализация: нижний регистр, без пробелов, латиница->"двойники" кириллицы (a->а, o->о, i->и, b->б ...)
+const norm = s => String(s).toLowerCase().replace(/\s/g, "").replace(/[a-z]/g, c => ({ a: "а", b: "б", c: "с", d: "д", e: "е", f: "ф", g: "г", h: "н", i: "и", j: "й", k: "к", l: "л", m: "м", n: "н", o: "о", p: "п", r: "р", s: "с", t: "т", u: "у", v: "в", x: "х", z: "з" }[c] || c));
 const $ = id => document.getElementById(id);
 
 // ───── Хранилище: облако Telegram, а если его нет — localStorage ─────
@@ -388,13 +391,23 @@ async function openSheet() {
   const list = await loadGroups();
   const inp = $("pg"), box = $("glist");
 
+  // Если под полем мало места (клавиатура телефона закрывает низ экрана),
+  // список подсказок открываем НАД полем ввода
+  const placeBox = () => {
+    if (box.style.display === "none") return;
+    const r = inp.getBoundingClientRect();
+    const vh = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+    box.classList.toggle("up", r.bottom + 180 > vh);
+  };
+
   const showHints = () => {
-    const val = inp.value.trim().toLowerCase().replace(/\s/g, "");
+    const val = norm(inp.value);
     if (!val || !list.length) { box.style.display = "none"; return; }
-    const hits = list.filter(x => x[1].toLowerCase().replace(/\s/g, "").includes(val)).slice(0, 15);
+    const hits = list.filter(x => norm(x[1]).includes(val)).slice(0, 15);
     if (!hits.length) { box.style.display = "none"; return; }
     box.innerHTML = hits.map(x => `<div data-g="${esc(x[1])}" style="padding:11px 14px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px">${esc(x[1])}</div>`).join("");
     box.style.display = "block";
+    placeBox();
     box.querySelectorAll("[data-g]").forEach(el => {
       // pointerdown с preventDefault: на телефоне не даём input потерять фокус,
       // пока срабатывает тап (иначе клик «съезжает» и подсказка не выбирается)
@@ -409,7 +422,9 @@ async function openSheet() {
   };
 
   inp.oninput = showHints;
-  inp.onfocus = showHints;
+  inp.onfocus = () => { showHints(); placeBox(); };
+  window.addEventListener("resize", placeBox);
+  if (window.visualViewport) window.visualViewport.addEventListener("resize", placeBox);
   $("sv").onclick = saveProfile;
 }
 
@@ -418,7 +433,9 @@ async function saveProfile() {
   let g = prof.g, gname = prof.gn;
   if (gn.toLowerCase() !== prof.gn.toLowerCase()) {
     const list = await loadGroups();
-    const hit = list.find(x => x[1].toLowerCase().replace(/\s/g, "") === gn.toLowerCase().replace(/\s/g, ""));
+    const key = norm(gn);
+    const pref = list.filter(x => norm(x[1]).startsWith(key));
+    const hit = list.find(x => norm(x[1]) === key) || (pref.length === 1 ? pref[0] : null);
     if (!hit) {
       $("er").textContent = list.length ? "Такой группы нет в списке колледжа. Выберите из подсказок." : "Список групп не загрузился. Обновите воркер (worker.js) и попробуйте снова.";
       return;
